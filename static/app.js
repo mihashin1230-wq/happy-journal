@@ -209,8 +209,7 @@ function buildCard(entry) {
 
   const liked = getLiked(entry.id);
   const likeCount = entry.likes || 0;
-  const own = isOwn(entry.id) || adminMode;
-  if (own) card.classList.add('own-entry');
+  if (adminMode) card.classList.add('own-entry');
 
   let leftHtml = '';
   if (entry.media_filename) {
@@ -243,12 +242,12 @@ function buildCard(entry) {
         <button class="like-btn ${liked ? 'liked' : ''}" data-id="${entry.id}">
           ${liked ? '♥' : '♡'} <span class="like-count">${likeCount > 0 ? likeCount : ''}</span>
         </button>
-        ${own ? `<button class="del-btn" data-id="${entry.id}">삭제</button>` : ''}
+        ${adminMode ? `<button class="del-btn" data-id="${entry.id}">삭제</button>` : ''}
       </div>
     </div>
   `;
 
-  if (own) card.querySelector('.del-btn')?.addEventListener('click', () => deleteEntry(entry.id, card));
+  if (adminMode) card.querySelector('.del-btn')?.addEventListener('click', () => deleteEntry(entry.id, card));
   card.querySelector('.like-btn').addEventListener('click', () => toggleLike(entry.id, card));
   return card;
 }
