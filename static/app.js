@@ -209,7 +209,9 @@ function buildCard(entry) {
 
   const liked = getLiked(entry.id);
   const likeCount = entry.likes || 0;
-  if (adminMode) card.classList.add('own-entry');
+  const own = isOwn(entry.id);
+  if (own) card.classList.add('own-entry');
+  if (adminMode) card.classList.add('admin-entry');
 
   let leftHtml = '';
   if (entry.media_filename) {
@@ -242,11 +244,13 @@ function buildCard(entry) {
         <button class="like-btn ${liked ? 'liked' : ''}" data-id="${entry.id}">
           ${liked ? '♥' : '♡'} <span class="like-count">${likeCount > 0 ? likeCount : ''}</span>
         </button>
+        ${own ? `<button class="edit-btn" data-id="${entry.id}">수정</button>` : ''}
         ${adminMode ? `<button class="del-btn" data-id="${entry.id}">삭제</button>` : ''}
       </div>
     </div>
   `;
 
+  if (own) card.querySelector('.edit-btn')?.addEventListener('click', () => editEntry(entry.id, card));
   if (adminMode) card.querySelector('.del-btn')?.addEventListener('click', () => deleteEntry(entry.id, card));
   card.querySelector('.like-btn').addEventListener('click', () => toggleLike(entry.id, card));
   return card;
@@ -277,8 +281,7 @@ async function activateAdmin() {
     if (res.ok) {
       adminMode = true;
       document.querySelectorAll('.entry-card').forEach(card => {
-        if (card.classList.contains('own-entry')) return;
-        card.classList.add('own-entry');
+        card.classList.add('admin-entry');
         const meta = card.querySelector('.entry-meta');
         if (meta && !meta.querySelector('.del-btn')) {
           const delBtn = document.createElement('button');
@@ -335,6 +338,72 @@ async function toggleLike(id, card) {
   } catch {
     console.error('like failed');
   }
+}
+
+async function editEntry(id, card) {
+  if (card.querySelector('.edit-wrap')) return;
+  const textEl = card.querySelector('.entry-text');
+  const editBtn = card.querySelector('.edit-btn');
+
+  const editWrap = document.createElement('div');
+  editWrap.className = 'edit-wrap';
+
+  const textarea = document.createElement('textarea');
+  textarea.className = 'edit-textarea';
+  textarea.value = textEl.textContent;
+
+  const actions = document.createElement('div');
+  actions.className = 'edit-actions';
+
+  const saveBtn = document.createElement('button');
+  saveBtn.className = 'edit-save-btn';
+  saveBtn.textContent = '저장';
+
+  const cancelBtn = document.createElement('button');
+  cancelBtn.className = 'edit-cancel-btn';
+  cancelBtn.textContent = '취소';
+
+  actions.append(saveBtn, cancelBtn);
+  editWrap.append(textarea, actions);
+
+  textEl.style.display = 'none';
+  if (editBtn) editBtn.style.display = 'none';
+  textEl.insertAdjacentElement('afterend', editWrap);
+  textarea.focus();
+
+  cancelBtn.addEventListener('click', () => {
+    editWrap.remove();
+    textEl.style.display = '';
+    if (editBtn) editBtn.style.display = '';
+  });
+
+  saveBtn.addEventListener('click', async () => {
+    const newText = textarea.value.trim();
+    if (!newText) return;
+    saveBtn.disabled = true;
+    saveBtn.textContent = '저장 중…';
+    try {
+      const res = await fetch(`/api/entries/${id}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ text: newText })
+      });
+      if (res.ok) {
+        textEl.innerHTML = escapeHtml(newText);
+        editWrap.remove();
+        textEl.style.display = '';
+        if (editBtn) editBtn.style.display = '';
+      } else {
+        alert('수정 실패');
+        saveBtn.disabled = false;
+        saveBtn.textContent = '저장';
+      }
+    } catch {
+      alert('오류가 발생했습니다.');
+      saveBtn.disabled = false;
+      saveBtn.textContent = '저장';
+    }
+  });
 }
 
 async function deleteEntry(id, card) {

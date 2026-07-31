@@ -135,6 +135,26 @@ def like_entry(entry_id):
         conn.close()
 
 
+@app.route('/api/entries/<int:entry_id>', methods=['PUT'])
+def update_entry(entry_id):
+    data = request.get_json()
+    text = (data.get('text', '') if data else '').strip()
+    if not text:
+        return jsonify({'error': '내용을 입력해주세요.'}), 400
+    conn = get_db()
+    try:
+        with conn.cursor(cursor_factory=psycopg2.extras.RealDictCursor) as cur:
+            cur.execute('SELECT id FROM entries WHERE id = %s', (entry_id,))
+            if not cur.fetchone():
+                return jsonify({'error': '없는 항목'}), 404
+            cur.execute('UPDATE entries SET text = %s WHERE id = %s RETURNING *', (text, entry_id))
+            entry = cur.fetchone()
+        conn.commit()
+        return jsonify(dict(entry))
+    finally:
+        conn.close()
+
+
 @app.route('/api/entries/<int:entry_id>', methods=['DELETE'])
 def delete_entry(entry_id):
     conn = get_db()

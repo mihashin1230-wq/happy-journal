@@ -452,7 +452,7 @@ textarea::placeholder { color: #c8c8c8; }
   margin-top: 6px;
 }
 
-.del-btn {
+.del-btn, .edit-btn {
   background: none;
   border: none;
   color: transparent;
@@ -464,8 +464,43 @@ textarea::placeholder { color: #c8c8c8; }
   transition: color 0.15s;
 }
 
-.entry-card.own-entry:hover .del-btn { color: #ccc; }
+.entry-card.own-entry:hover .edit-btn { color: #ccc; }
+.edit-btn:hover { color: var(--accent-warm) !important; }
+
+.entry-card.admin-entry:hover .del-btn { color: #ccc; }
 .del-btn:hover { color: #e00 !important; }
+
+.edit-wrap { display: flex; flex-direction: column; gap: 6px; margin-bottom: 4px; }
+
+.edit-textarea {
+  width: 100%;
+  font-family: 'Gaegu', cursive;
+  font-size: 1.15rem;
+  line-height: 1.75;
+  color: var(--text);
+  background: var(--bg);
+  border: 1.5px solid rgba(0,0,0,0.15);
+  border-radius: var(--radius);
+  padding: 8px 10px;
+  resize: vertical;
+  outline: none;
+}
+
+.edit-actions { display: flex; gap: 6px; }
+
+.edit-save-btn, .edit-cancel-btn {
+  background: none;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 3px 12px;
+  font-size: 0.72rem;
+  font-family: inherit;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+.edit-save-btn { background: var(--text); color: #fff; border-color: var(--text); }
+.edit-save-btn:hover { opacity: 0.75; }
+.edit-cancel-btn:hover { background: rgba(0,0,0,0.06); }
 
 /* 빈 상태 */
 .empty-state {
