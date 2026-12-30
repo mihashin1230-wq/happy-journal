@@ -93,7 +93,7 @@ function setMedia(file) {
   if (isVideo) {
     previewImg.style.display = 'none';
     previewVideo.style.display = 'block';
-    previewVideo.src = url;
+    previewVideo.src = url + '#t=0.1';
   } else {
     previewVideo.style.display = 'none';
     previewImg.style.display = 'block';
@@ -218,7 +218,7 @@ function buildCard(entry) {
     const src = `/uploads/${entry.media_filename}`;
     leftHtml = entry.media_type === 'video'
       ? `<div class="entry-thumb" onclick="openMedia(this)">
-           <video src="${src}" muted preload="metadata" playsinline data-src="${src}"></video>
+           <video src="${src}#t=0.1" muted preload="metadata" playsinline data-src="${src}"></video>
            <div class="play-badge"><svg width="20" height="20" viewBox="0 0 24 24" fill="white"><polygon points="5,3 19,12 5,21"/></svg></div>
          </div>`
       : `<div class="entry-thumb" onclick="openMedia(this)">
